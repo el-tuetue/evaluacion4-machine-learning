@@ -1,0 +1,7 @@
+{
+  "parametros": 38851,
+  "accuracy_test": 0.9945945739746094,
+  "n_train": 1045,
+  "n_test": 185,
+  "vocabulario": 457
+}

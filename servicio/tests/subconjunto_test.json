@@ -1,0 +1,242 @@
+[
+ {
+  "texto": "La cafetera después de dos semanas de uso sigue funcionando perfecto",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El monitor llegó súper rápido y la calidad es excelente",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El monitor llegó rayado y con piezas sueltas en la caja",
+  "clase": "malo"
+ },
+ {
+  "texto": "La licuadora esperaba algo mejor considerando el precio que pagué",
+  "clase": "malo"
+ },
+ {
+  "texto": "El micrófono al principio parecía estar bien pero a la semana dejó de servir",
+  "clase": "malo"
+ },
+ {
+  "texto": "Me cobraron dos veces y todavía nadie me devuelve la plata.",
+  "clase": "malo"
+ },
+ {
+  "texto": "El televisor 100% recomendado, relación precio-calidad increíble",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El parlante producto estándar, similar a otros que he comprado antes",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El micrófono muy buen empaque, llegó impecable y funciona al 100%",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El escritorio después de dos semanas de uso sigue funcionando perfecto",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El teclado es un producto regular, sin grandes pretensiones",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La aspiradora es la segunda vez que lo compro, nunca falla",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El cargador dinero tirado a la basura, me siento estafado",
+  "clase": "malo"
+ },
+ {
+  "texto": "El ventilador quedé feliz con la compra, todo perfecto",
+  "clase": "bueno"
+ },
+ {
+  "texto": "La silla muy práctico y con un diseño hermoso",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El monitor llegó bien empacado, el producto en sí es del montón",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El monitor cumple lo básico, no tengo quejas pero tampoco entusiasmo",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El monitor llegó bien empacado, el producto en sí es del montón",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La estufa producto de mala calidad, no vale lo que cuesta",
+  "clase": "malo"
+ },
+ {
+  "texto": "Las zapatillas cumple su función, nada extraordinario pero tampoco malo",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El notebook muy buen empaque, llegó impecable y funciona al 100%",
+  "clase": "bueno"
+ },
+ {
+  "texto": "Los audífonos funciona excelente y llegó antes de lo esperado",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El ventilador hace un ruido extraño y no rinde lo esperado",
+  "clase": "malo"
+ },
+ {
+  "texto": "La estufa cumple todo lo que promete, muy satisfecho",
+  "clase": "bueno"
+ },
+ {
+  "texto": "La batidora el empaque venía destruido y el producto dañado",
+  "clase": "malo"
+ },
+ {
+  "texto": "La mochila cumple, pero el color es bastante distinto al de la foto",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El ventilador no tengo una opinión fuerte, simplemente hace lo que debe",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La plancha es aceptable para el uso que le voy a dar",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La tablet pedí uno nuevo y llegó claramente usado",
+  "clase": "malo"
+ },
+ {
+  "texto": "La silla funciona excelente y llegó antes de lo esperado",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El parlante producto de mala calidad, no vale lo que cuesta",
+  "clase": "malo"
+ },
+ {
+  "texto": "El disco duro cumple, pero el color es bastante distinto al de la foto",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La plancha funciona bien pero no destaca en nada en particular",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La batidora llegó en perfecto estado y funciona de maravilla",
+  "clase": "bueno"
+ },
+ {
+  "texto": "La mesa un acierto total, justo lo que necesitaba",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El mouse sirve para salir del paso, pero seguro hay mejores opciones",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El monitor el soporte técnico nunca resolvió mi problema, muy mala atención",
+  "clase": "malo"
+ },
+ {
+  "texto": "La aspiradora no entiendo las reseñas positivas, a mí me llegó fallando",
+  "clase": "malo"
+ },
+ {
+  "texto": "El micrófono llegó bien empacado, el producto en sí es del montón",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El smartwatch cumple lo básico, no tengo quejas pero tampoco entusiasmo",
+  "clase": "neutro"
+ },
+ {
+  "texto": "Las zapatillas es la segunda vez que lo compro, nunca falla",
+  "clase": "bueno"
+ },
+ {
+  "texto": "La licuadora está bien, sirve exclusivamente para uso ocasional",
+  "clase": "neutro"
+ },
+ {
+  "texto": "Los audífonos es la segunda vez que lo compro, nunca falla",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El monitor llegó en perfecto estado y funciona de maravilla",
+  "clase": "bueno"
+ },
+ {
+  "texto": "La plancha no es el más barato pero la calidad lo justifica totalmente",
+  "clase": "bueno"
+ },
+ {
+  "texto": "Las zapatillas llegó rayado y con piezas sueltas en la caja",
+  "clase": "malo"
+ },
+ {
+  "texto": "La mesa llegó a tiempo, el producto es correcto para el precio",
+  "clase": "neutro"
+ },
+ {
+  "texto": "El televisor cumple lo básico, no tengo quejas pero tampoco entusiasmo",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La mochila el vendedor nunca respondió mis mensajes de reclamo",
+  "clase": "malo"
+ },
+ {
+  "texto": "Los audífonos hace un ruido extraño y no rinde lo esperado",
+  "clase": "malo"
+ },
+ {
+  "texto": "La mesa llegó bien empacado, el producto en sí es del montón",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La cámara quedé feliz con la compra, todo perfecto",
+  "clase": "bueno"
+ },
+ {
+  "texto": "Los audífonos una decepción total, no volvería a comprar en este sitio",
+  "clase": "malo"
+ },
+ {
+  "texto": "El micrófono llegó bien empacado, el producto en sí es del montón",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La aspiradora el manual es incomprensible y el armado imposible",
+  "clase": "malo"
+ },
+ {
+  "texto": "La estufa terrible experiencia, nunca más compro aquí",
+  "clase": "malo"
+ },
+ {
+  "texto": "El monitor después de dos semanas de uso sigue funcionando perfecto",
+  "clase": "bueno"
+ },
+ {
+  "texto": "El ventilador pedí uno nuevo y llegó claramente usado",
+  "clase": "malo"
+ },
+ {
+  "texto": "El televisor cumple, aunque la terminación podría ser un poco mejor",
+  "clase": "neutro"
+ },
+ {
+  "texto": "La tablet se rompió al primer uso, calidad muy mala",
+  "clase": "malo"
+ }
+]

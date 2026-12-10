@@ -1,0 +1,6 @@
+fastapi==0.167.0
+httpx
+numpy
+onnxruntime==1.32.0
+uvicorn
+pytest

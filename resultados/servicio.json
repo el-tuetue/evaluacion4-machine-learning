@@ -1,0 +1,145 @@
+{
+  "vectorizado_identicos": 195,
+  "vectorizado_total": 195,
+  "especiales": [
+    "¡Excelente! ¿Llegó rápido? Sí, ¡llegó súper rápido!",
+    "PÉSIMO... no funcionó; nunca más (de verdad).",
+    "El niño quedó feliz: la cámara es increíble, 100% recomendada.",
+    "Cumple — nada más… ni menos",
+    "precio-calidad «insuperable» y el envío “rápido”",
+    "Ñandú pingüino acción ÁRBOL camión",
+    "  espacios    múltiples\ty\ttabulaciones\n",
+    "palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra ",
+    "@#$% &*() !!!",
+    "Llegó roto 😡 y nadie responde"
+  ],
+  "diferentes": [],
+  "comentarios_propios": [
+    {
+      "texto": "Genial, se rompió al tercer día. Servicio al cliente: brillante por su ausencia.",
+      "esperado": "malo",
+      "clase": "malo",
+      "probabilidades": {
+        "malo": 1.0,
+        "bueno": 0.0,
+        "neutro": 0.0
+      }
+    },
+    {
+      "texto": "No está mal, aunque el material se siente plástico y endeble.",
+      "esperado": "neutro",
+      "clase": "neutro",
+      "probabilidades": {
+        "malo": 0.0286,
+        "bueno": 0.1862,
+        "neutro": 0.7852
+      }
+    },
+    {
+      "texto": "La uso a diario y anda perfecto, la recomiendo sin miedo.",
+      "esperado": "bueno",
+      "clase": "bueno",
+      "probabilidades": {
+        "malo": 0.0075,
+        "bueno": 0.9921,
+        "neutro": 0.0004
+      }
+    },
+    {
+      "texto": "Ni fu ni fa, cumple pero no volvería a comprarla.",
+      "esperado": "neutro",
+      "clase": "neutro",
+      "probabilidades": {
+        "malo": 0.003,
+        "bueno": 0.0027,
+        "neutro": 0.9943
+      }
+    },
+    {
+      "texto": "Pésimo, llegó con la pantalla rayada y nadie responde.",
+      "esperado": "malo",
+      "clase": "bueno",
+      "probabilidades": {
+        "malo": 0.1494,
+        "bueno": 0.8393,
+        "neutro": 0.0113
+      }
+    },
+    {
+      "texto": "Ojo, el teclado es una joya: silencioso, firme y llegó al toque.",
+      "esperado": "bueno",
+      "clase": "neutro",
+      "probabilidades": {
+        "malo": 0.0106,
+        "bueno": 0.3627,
+        "neutro": 0.6267
+      }
+    },
+    {
+      "texto": "Excelente, se apaga solo cada 20 minutos. Una maravilla para trabajar.",
+      "esperado": "malo",
+      "clase": "bueno",
+      "probabilidades": {
+        "malo": 0.1571,
+        "bueno": 0.8424,
+        "neutro": 0.0005
+      }
+    },
+    {
+      "texto": "Está bien, ni fu ni fa. Cumple pero no emociona.",
+      "esperado": "neutro",
+      "clase": "neutro",
+      "probabilidades": {
+        "malo": 0.0005,
+        "bueno": 0.0005,
+        "neutro": 0.999
+      }
+    },
+    {
+      "texto": "No esperaba mucho por el precio, pero el monitor me dejó sorprendido.",
+      "esperado": "bueno",
+      "clase": "malo",
+      "probabilidades": {
+        "malo": 0.9993,
+        "bueno": 0.0007,
+        "neutro": 0.0
+      }
+    },
+    {
+      "texto": "El producto llegó bien, aunque la caja venía medio golpeada.",
+      "esperado": "neutro",
+      "clase": "neutro",
+      "probabilidades": {
+        "malo": 0.0005,
+        "bueno": 0.0007,
+        "neutro": 0.9988
+      }
+    }
+  ],
+  "salud": {
+    "estado": "ok",
+    "modelo": "modelo.onnx"
+  },
+  "vacio": {
+    "status": 422,
+    "detalle": {
+      "detail": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "texto"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "",
+          "ctx": {
+            "min_length": 1
+          }
+        }
+      ]
+    }
+  },
+  "espacios": {
+    "status": 422
+  }
+}

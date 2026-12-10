@@ -1,0 +1,11 @@
+# Entorno usado para entrenar, optimizar y medir (scripts 00-05)
+tensorflow==2.22.0
+keras==3.16.0
+tf2onnx==1.17.0
+onnx==1.23.2
+onnxruntime==1.32.0
+pandas
+scikit-learn
+python-docx
+matplotlib
+-r servicio/requirements.txt
