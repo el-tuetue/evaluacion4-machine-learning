@@ -23,18 +23,108 @@ f2 = lambda x: f"{x:.2f}".replace(".", ",")
 f3 = lambda x: f"{x:.3f}".replace(".", ",")
 pct = lambda x: f"{x * 100:.2f} %".replace(".", ",")
 
-doc = Document()
-st = doc.styles["Normal"]
-st.font.name = "Calibri"
-st.font.size = Pt(11)
+import copy
+import re
+import sys
+
+PLANTILLA = os.path.join(os.path.dirname(RESULTADOS), "plantilla", "Plantilla INACAP.docx")
+TITULO = "Evaluación Sumativa 4 – Modelo Deep Learning en producción"
+doc = Document(PLANTILLA)
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def texto_p(p_el):
+    return "".join(t.text or "" for t in p_el.iter(W + "t"))
+
+
+def poner_texto(p_el, texto):
+    """Deja el texto en el primer w:t del párrafo y vacía los demás (conserva el formato)."""
+    ts = list(p_el.iter(W + "t"))
+    ts[0].text = texto
+    ts[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    for t in ts[1:]:
+        t.text = ""
+
+
+# Portada: los cuadros de texto aparecen dos veces (versión moderna y de compatibilidad)
+PORTADA = {
+    "Guía Informe de Proyecto": "Informe Evaluación Sumativa 4",
+    "Unidad 1:": "Unidad 4: Implementación modelo Deep Learning",
+    "Asignatura:": "Asignatura: Machine Learning (TIEL26)",
+    "Sección:": "Sección: ",
+    "Nombre del docente:": "Nombre del docente: ",
+    "Nombre de los integrantes del grupo:": "Nombre de los integrantes del grupo: Roberto Mardones, Matías Gómez",
+    "Fecha de entrega": "Fecha de entrega: 10 de diciembre de 2026",
+}
+for caja in doc.element.body.iter(W + "txbxContent"):
+    for p_el in caja.iter(W + "p"):
+        tx = texto_p(p_el).strip()
+        for clave, valor in PORTADA.items():
+            if tx.startswith(clave) and list(p_el.iter(W + "t")):
+                poner_texto(p_el, valor)
+                break
+
+# Índice: se conserva el campo TOC (Word lo actualiza); se borra la instrucción y todo lo de ejemplo
+hijos = list(doc.element.body)
+for i, el in enumerate(hijos):
+    if el.tag == W + "p" and texto_p(el).strip().startswith("Una vez finalizado el informe, actualiza"):
+        corte = i
+        break
+for el in hijos[corte:]:
+    if el.tag != W + "sectPr":
+        doc.element.body.remove(el)
+# Párrafos vacíos que quedaban entre el índice y la instrucción
+while (ult := doc.element.body[-2]).tag == W + "p" and not texto_p(ult).strip() and "fldChar" not in ult.xml:
+    doc.element.body.remove(ult)
+
+# Pie de página
+for sec in doc.sections:
+    for pie in (sec.footer, sec.even_page_footer, sec.first_page_footer):
+        for par in pie.paragraphs:
+            if "Nombre del informe" in par.text:
+                poner_texto(par._p, TITULO)
+
+
+def sin_numeracion(par):
+    pPr = par._p.get_or_add_pPr()
+    numPr = OxmlElement("w:numPr")
+    for tag, val in (("w:ilvl", "0"), ("w:numId", "0")):
+        el = OxmlElement(tag); el.set(qn("w:val"), val); numPr.append(el)
+    pPr.insert(0, numPr) if pPr.find(qn("w:pStyle")) is None else pPr.find(qn("w:pStyle")).addnext(numPr)
+
+
+def nivel_esquema(par, nivel):
+    pPr = par._p.get_or_add_pPr()
+    el = OxmlElement("w:outlineLvl"); el.set(qn("w:val"), str(nivel))
+    pPr.append(el)
+
+
+# El campo TOC de la plantilla separa estilos con comas, que Word en español no reconoce:
+# se usa el nivel de esquema de cada título (\u), que funciona en cualquier idioma.
+for instr in doc.element.body.iter(W + "instrText"):
+    if "TOC" in (instr.text or ""):
+        instr.text = ' TOC \\o "1-2" \\h \\z \\u '
 
 
 def h(texto, n=1):
-    doc.add_heading(texto, level=n)
+    """Nivel 1: Título1 (numeración romana de la plantilla). Nivel 2: Estilo5 sin numeración automática."""
+    texto = re.sub(r"^(\d+(\.\d+)?\.?)\s+", "", texto)
+    if n == 1:
+        par = doc.add_paragraph(texto, style="Título1")
+        nivel_esquema(par, 0)
+        if texto == "Introducción":  # el índice queda solo en su página
+            par.paragraph_format.page_break_before = True
+    else:
+        par = doc.add_paragraph(texto, style="Estilo5")
+        sin_numeracion(par)
+        nivel_esquema(par, 1)
+        par.paragraph_format.space_before = Pt(10)
+        par.paragraph_format.space_after = Pt(4)
 
 
 def p(texto="", negrita=None):
-    par = doc.add_paragraph()
+    par = doc.add_paragraph(style="Estilo4")
+    par.paragraph_format.space_after = Pt(6)
     if negrita:
         par.add_run(negrita).bold = True
     par.add_run(texto)
@@ -43,12 +133,20 @@ def p(texto="", negrita=None):
 
 def viñetas(items):
     for it in items:
+        par = doc.add_paragraph(style="List Paragraph")
+        pPr = par._p.get_or_add_pPr()
+        numPr = OxmlElement("w:numPr")
+        for tag, val in (("w:ilvl", "0"), ("w:numId", "1")):
+            el = OxmlElement(tag); el.set(qn("w:val"), val); numPr.append(el)
+        pPr.find(qn("w:pStyle")).addnext(numPr)
+        par.paragraph_format.space_after = Pt(2)
+        par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if isinstance(it, tuple):
-            par = doc.add_paragraph(style="List Bullet")
             par.add_run(it[0]).bold = True
             par.add_run(it[1])
         else:
-            doc.add_paragraph(it, style="List Bullet")
+            par.add_run(it)
+    doc.add_paragraph(style="Estilo4")
 
 
 def sombrear(celda, color):
@@ -58,43 +156,69 @@ def sombrear(celda, color):
     tc.append(sh)
 
 
-def tabla(cab, filas, resaltar=None, tam=9):
+def bordes(t):
+    tblPr = t._tbl.tblPr
+    b = OxmlElement("w:tblBorders")
+    for lado in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = OxmlElement(f"w:{lado}")
+        el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "4"); el.set(qn("w:color"), "808080")
+        b.append(el)
+    tblPr.append(b)
+
+
+def tabla(cab, filas, resaltar=None, tam=9, anchos=None):
     t = doc.add_table(rows=1, cols=len(cab))
-    t.style = "Table Grid"
+    bordes(t)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    trPr = t.rows[0]._tr.get_or_add_trPr()
+    rep = OxmlElement("w:tblHeader"); rep.set(qn("w:val"), "true"); trPr.append(rep)
     for c, txt in zip(t.rows[0].cells, cab):
         c.text = ""
         run = c.paragraphs[0].add_run(txt); run.bold = True; run.font.size = Pt(tam)
-        sombrear(c, "D9E2F3")
+        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        c.paragraphs[0].paragraph_format.space_after = Pt(1)
+        sombrear(c, "C00000")
     for i, f in enumerate(filas):
         cells = t.add_row().cells
         for c, txt in zip(cells, f):
             c.text = ""
             run = c.paragraphs[0].add_run(str(txt)); run.font.size = Pt(tam)
+            c.paragraphs[0].paragraph_format.space_after = Pt(1)
             if resaltar is not None and i == resaltar:
                 run.bold = True; sombrear(c, "E2EFDA")
-    doc.add_paragraph()
+            elif i % 2:
+                sombrear(c, "F2F2F2")
+    if anchos:
+        from docx.shared import Cm
+        t.autofit = False
+        for fila_ in t.rows:
+            for c, a in zip(fila_.cells, anchos):
+                c.width = Cm(a)
+    doc.add_paragraph(style="Estilo4")
     return t
 
 
 si = lambda b: "Sí" if b else "No"
 
-# ------------------------------------------------------------------ Portada
-for _ in range(5):
-    doc.add_paragraph()
-t = doc.add_paragraph(); t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = t.add_run("Evaluación Sumativa 4\nImplementación de un modelo Deep Learning en producción")
-r.bold = True; r.font.size = Pt(22)
-t = doc.add_paragraph(); t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-t.add_run("Clasificador de comentarios de productos (bueno / malo / neutro)").font.size = Pt(14)
-for _ in range(4):
-    doc.add_paragraph()
-for et, val in [("Asignatura: ", "Machine Learning (TIEL26)"), ("Carrera: ", "Ingeniería en Informática – INACAP"),
-                ("Integrantes: ", "Roberto Mardones, Matías Gómez"), ("Fecha: ", "10 de diciembre de 2026"),
-                ("Repositorio: ", CI["repo"] if CI else "[pendiente: enlace al repositorio de GitHub]")]:
-    par = doc.add_paragraph(); par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    par.add_run(et).bold = True; par.add_run(val)
-doc.add_page_break()
+# ------------------------------------------------------------------ Introducción y objetivo
+h("Introducción")
+p("La tienda online chilena de la Evaluación 3 ya contaba con un clasificador de comentarios (bueno, malo o neutro) "
+  "basado en una red LSTM, pero solo funcionaba dentro de un notebook. El equipo de atención al cliente necesita que "
+  "cada comentario del sitio web, las redes sociales y el marketplace se clasifique apenas llega, en un servidor "
+  "modesto (1 vCPU y poca memoria) compartido con otros servicios.")
+p("Este informe describe cómo llevamos ese modelo a producción: corregimos los problemas que traía el material de la "
+  "Evaluación 3, medimos la línea base, aplicamos tres técnicas de optimización (cuantificación, poda y conversión a "
+  "ONNX), elegimos una variante con nuestras propias mediciones, la implementamos como un servicio web y dejamos "
+  "pruebas automáticas de integración continua que protegen su calidad. Todo el código, los modelos y las mediciones "
+  "están en el repositorio " + (CI["repo"] if CI else "[enlace]") + ".")
+h("Objetivo")
+p("Implementar el modelo Deep Learning de clasificación de comentarios en modo de producción, considerando la "
+  "velocidad de respuesta y la optimización de los recursos. Para ello:")
+viñetas(["Medir la línea base y optimizar el modelo con cuantificación, poda y ONNX.",
+         "Elegir la variante que cumpla los criterios de calidad (≤ 2 pp bajo la base), velocidad (p95 ≤ 20 ms) y "
+         "recursos (≤ 50 % del TFLite float32).",
+         "Generar un plan de acción para su despliegue, con responsables, riesgos, monitoreo y vuelta atrás.",
+         "Implementar el modelo como un servicio en modo local y protegerlo con integración continua."])
 
 # ------------------------------------------------------------------ 1. Punto de partida
 eq = V["equipo"]
@@ -265,7 +389,7 @@ tabla(["#", "Paso", "Lidera", "Revisa", "Resultado"], [
      "Clasificación automática al recibir cada comentario"],
     ["8", "Monitoreo, alertas y procedimiento de vuelta atrás", "Roberto Mardones", "Matías Gómez",
      "Panel de métricas y guía de rollback"],
-])
+], anchos=[0.8, 7.0, 2.8, 2.8, 3.2])
 h("4.4 Riesgos principales", 2)
 viñetas([
     ("Diferencias de vectorizado entre entrenamiento y servicio: ", "mitigado con una prueba de CI que compara 195 "
@@ -318,7 +442,7 @@ p(f"Se comparó el vectorizado del servicio con TextVectorization en {S['vectori
 h("5.3 Prueba con los comentarios propios de la Evaluación 3", 2)
 filas = [[str(i), c["texto"], c["esperado"], c["clase"], f2(max(c["probabilidades"].values())),
           "✔" if c["clase"] == c["esperado"] else "✘"] for i, c in enumerate(S["comentarios_propios"], 1)]
-tabla(["#", "Comentario", "Esperado", "Servicio", "Prob.", ""], filas, tam=8)
+tabla(["#", "Comentario", "Esperado", "Servicio", "Prob.", ""], filas, tam=8, anchos=[0.8, 9.5, 1.9, 1.9, 1.3, 0.8])
 ac = sum(c["clase"] == c["esperado"] for c in S["comentarios_propios"])
 p(f"El servicio acierta {ac} de 10 (en la Evaluación 3, el modelo de 1.200 comentarios acertó 5). Mejoró en los "
   "casos con negación como «No está mal…» gracias a los 30 comentarios propios, pero sigue fallando con el sarcasmo "
@@ -340,15 +464,15 @@ tabla(["Prueba", "Umbral", "Justificación"], [
     ["Tamaño de modelo.onnx", "≤ 82 KB", "50 % del TFLite float32 de la línea base (163,7 KB)"],
 ])
 if CI:
-    p("Evidencia de ejecución exitosa: ", None); doc.paragraphs[-1].add_run(CI["exito"]["url"])
+    p("Evidencia de ejecución exitosa: ", None).alignment = WD_ALIGN_PARAGRAPH.LEFT; doc.paragraphs[-1].add_run(CI["exito"]["url"])
     for linea in CI["exito"]["resumen"]:
         p(linea).runs[0].font.size = Pt(9)
-    p("Evidencia de ejecución fallida provocada a propósito: ", None)
+    p("Evidencia de ejecución fallida provocada a propósito: ", None).alignment = WD_ALIGN_PARAGRAPH.LEFT
     doc.paragraphs[-1].add_run(CI["fallo"]["url"])
     p(CI["fallo"]["descripcion"])
     for linea in CI["fallo"]["resumen"]:
         p(linea).runs[0].font.size = Pt(9)
-    p("Vuelta a la versión correcta: ", None); doc.paragraphs[-1].add_run(CI["vuelta"]["url"])
+    p("Vuelta a la versión correcta: ", None).alignment = WD_ALIGN_PARAGRAPH.LEFT; doc.paragraphs[-1].add_run(CI["vuelta"]["url"])
 else:
     p("[pendiente: enlaces y capturas de la ejecución exitosa y de la fallida en GitHub Actions]")
 
@@ -388,13 +512,31 @@ p("La integración continua detecta lo que se puede comparar con un resultado co
   "el monitoreo en operación.")
 
 # ------------------------------------------------------------------ 7. Conclusión
-h("7. Conclusión")
+h("Conclusiones")
 p("Aprendimos que entre un modelo que funciona en un notebook y uno en producción hay mucho más que el accuracy: "
   "medir en vez de suponer (la cuantificación redujo el tamaño a un tercio pero no la latencia, y la poda no redujo "
   "ni lo uno ni lo otro), cuidar detalles como el vectorizado y el orden de las clases, y elegir según el servidor "
   "real (ONNX Runtime usa 4,6 veces menos memoria que TensorFlow). Con más tiempo mejoraríamos el dataset con "
   "comentarios reales para enfrentar el sarcasmo, probaríamos poda estructurada y dejaríamos el despliegue en Docker "
   "automatizado desde el mismo pipeline.")
+
+h("Referencias bibliográficas")
+for r_ in [
+    "FastAPI. (2026). FastAPI documentation. Recuperado de https://fastapi.tiangolo.com",
+    "Han, S., Pool, J., Tran, J. y Dally, W. (2015). Learning both weights and connections for efficient neural "
+    "networks. Advances in Neural Information Processing Systems, 28.",
+    "Jacob, B., Kligys, S., Chen, B., Zhu, M., Tang, M., Howard, A., Adam, H. y Kalenichenko, D. (2018). Quantization "
+    "and training of neural networks for efficient integer-arithmetic-only inference. Proceedings of the IEEE "
+    "Conference on Computer Vision and Pattern Recognition, 2704–2713.",
+    "Microsoft. (2026). ONNX Runtime: Quantize ONNX models. Recuperado de https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html",
+    "ONNX. (2026). Open Neural Network Exchange. Recuperado de https://onnx.ai",
+    "TensorFlow. (2026). Post-training quantization. Recuperado de https://ai.google.dev/edge/litert/models/post_training_quantization",
+    "tf2onnx. (2026). Convert TensorFlow, Keras, Tensorflow.js and Tflite models to ONNX. Recuperado de https://github.com/onnx/tensorflow-onnx",
+]:
+    par = p(r_)
+    par.paragraph_format.left_indent = Pt(28)
+    par.paragraph_format.first_line_indent = Pt(-28)
+    par.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
 salida = os.path.join(os.path.dirname(RESULTADOS), "Informe Evaluacion 4 - Mardones Gomez.docx")
 doc.save(salida)
