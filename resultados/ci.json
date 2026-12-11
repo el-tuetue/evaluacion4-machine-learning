@@ -1,0 +1,21 @@
+{
+  "repo": "https://github.com/el-tuetue/evaluacion4-machine-learning",
+  "exito": {
+    "url": "https://github.com/el-tuetue/evaluacion4-machine-learning/actions/runs/48679103990",
+    "resumen": ["Resultado: success (ubuntu-latest, Python 3.12) – 204 passed in 0.91s",
+                "accuracy subconjunto X_test: 0.9833 (umbral 0.97)",
+                "latencia p95 extremo a extremo: 1.95 ms (umbral 20 ms)",
+                "tamaño modelo.onnx: 66,3 KB (umbral 82 KB)"]
+  },
+  "fallo": {
+    "url": "https://github.com/el-tuetue/evaluacion4-machine-learning/actions/runs/48679211118",
+    "descripcion": "Se reemplazó servicio/modelo.onnx por el modelo podado al 95 % sin fine-tuning (commit 9d41492). El pipeline detectó la regresión y quedó en rojo:",
+    "resumen": ["Resultado: failure – 2 failed, 202 passed in 1.77s",
+                "FAILED tests/test_servicio.py::test_accuracy_minima - assert 0.3333333333333333 >= 0.97",
+                "FAILED tests/test_servicio.py::test_tamano_modelo - AssertionError: assert (172230 / 1024) <= 82.0",
+                "La latencia (4,01 ms) y el formato siguieron pasando: el modelo dañado responde rápido y con formato válido, pero clasifica al azar."]
+  },
+  "vuelta": {
+    "url": "https://github.com/el-tuetue/evaluacion4-machine-learning/actions/runs/48679356175"
+  }
+}
